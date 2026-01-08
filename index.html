@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Python Code Simulator</title>
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        box-sizing: border-box;
+      }
+
+      * {
+        font-family: "Inter", sans-serif;
+      }
+
+      .code-font {
+        font-family: "Fira Code", monospace;
+      }
+
+      .editor-bg {
+        background: linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #1e1b4b 50%,
+          #0f172a 100%
+        );
+      }
+
+      .terminal-bg {
+        background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+      }
+
+      .glow-green {
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.4),
+          0 0 40px rgba(34, 197, 94, 0.2);
+      }
+
+      textarea {
+        tab-size: 4;
+      }
+
+      textarea:focus {
+        outline: none;
+      }
+
+      .line-num {
+        min-width: 3rem;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.2s ease-out forwards;
+      }
+
+      @keyframes pulse-glow {
+        0%,
+        100% {
+          box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 25px rgba(34, 197, 94, 0.7);
+        }
+      }
+
+      .running {
+        animation: pulse-glow 1s infinite;
+      }
+
+      .scrollbar-custom::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      .scrollbar-custom::-webkit-scrollbar-track {
+        background: rgba(30, 41, 59, 0.5);
+        border-radius: 4px;
+      }
+
+      .scrollbar-custom::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.5);
+        border-radius: 4px;
+      }
+
+      .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+        background: rgba(100, 116, 139, 0.8);
+      }
+
+      .module-card {
+        transition: all 0.2s ease;
+      }
+
+      .module-card:hover {
+        transform: translateX(4px);
+        background: rgba(139, 92, 246, 0.15);
+      }
+
+      .module-card.active {
+        background: rgba(139, 92, 246, 0.25);
+        border-color: rgba(139, 92, 246, 0.6);
+      }
+    </style>
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  </head>
+  <body class="h-full bg-slate-950 text-white overflow-hidden">
+    <!-- Introduction Screen -->
+    <div
+      id="intro-screen"
+      class="h-full w-full flex flex-col bg-gradient-to-br from-slate-950 via-violet-950 to-slate-950 overflow-hidden"
+    >
+      <!-- Intro Content -->
+      <div
+        class="flex-1 flex items-center justify-center p-4 md:p-6 overflow-hidden"
+      >
+        <div class="max-w-5xl w-full h-full flex flex-col justify-center">
+          <!-- Image Comparison Slider -->
+          <div class="mb-4 md:mb-6 flex-shrink-0">
+            <div
+              id="slider-container"
+              class="relative w-full rounded-2xl overflow-hidden shadow-2xl border-4 border-violet-900/50"
+              style="height: 20rem"
+            >
+              <!-- Before Image (Manual/Traditional Method) -->
+              <div class="absolute inset-0 bg-gray-200">
+                <img
+                  src="https://github.com/bayupratama16/gambar/blob/main/ChatGPT%20Image%20Jan%208,%202026,%2003_01_15%20PM.png?raw=true"
+                  alt="Metode Manual - Coding dengan Kertas dan Pensil"
+                  class="w-full h-full object-cover"
+                  onerror="this.style.display='none'; this.alt='Gambar tidak dapat dimuat';"
+                />
+              </div>
+              <!-- After Image (Modern Programming) -->
+              <div
+                id="after-image"
+                class="absolute inset-0 bg-gradient-to-br from-slate-900 to-indigo-950"
+                style="clip-path: inset(0 50% 0 0)"
+              >
+                <img
+                  src="https://github.com/bayupratama16/gambar/blob/main/ChatGPT%20Image%20Jan%208,%202026,%2002_58_22%20PM.png?raw=true"
+                  alt="Metode Modern - Programming dengan Laptop"
+                  class="w-full h-full object-cover"
+                  onerror="this.style.display='none'; this.alt='Gambar tidak dapat dimuat';"
+                />
+              </div>
+              <!-- Slider Handle -->
+              <div
+                id="slider-handle"
+                class="absolute top-0 bottom-0 w-1 bg-white cursor-ew-resize shadow-2xl z-20"
+                style="left: 50%; margin-left: -2px"
+              >
+                <div
+                  class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-xl flex items-center justify-center"
+                >
+                  <div
+                    class="flex items-center gap-0.5 text-slate-900 font-bold text-lg"
+                  >
+                    <span>◀</span> <span>▶</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Labels -->
+              <div
+                id="before-label"
+                class="absolute left-4 top-4 bg-amber-500 text-white px-4 py-2 rounded-lg font-bold shadow-lg transition-opacity duration-300"
+                style="opacity: 1"
+              >
+                Sebelum
+              </div>
+              <div
+                id="after-label"
+                class="absolute right-4 top-4 bg-emerald-500 text-white px-4 py-2 rounded-lg font-bold shadow-lg transition-opacity duration-300"
+                style="opacity: 1"
+              >
+                Sesudah
+              </div>
+            </div>
+          </div>
+          <!-- Text Content -->
+          <div
+            class="text-center space-y-3 md:space-y-4 mb-4 md:mb-6 flex-shrink-0"
+          >
+            <div class="max-w-2xl mx-auto space-y-2 md:space-y-3">
+              <p
+                class="text-sm md:text-base lg:text-lg text-slate-300 leading-relaxed px-2"
+              >
+                Dulu, perhitungan rumit membutuhkan kertas, pensil, kalkulator,
+                dan tabel kompleks. Sekarang, dengan pemrograman, semua bisa
+                dilakukan dalam sekejap.
+              </p>
+              <div
+                class="h-px bg-gradient-to-r from-transparent via-violet-500 to-transparent"
+              ></div>
+              <p
+                class="text-base md:text-lg lg:text-xl text-white font-semibold px-2"
+              >
+                Jika <span class="text-emerald-400">kamu yang menentukan</span>,
+                masalah apa yang akan
+                <span class="text-cyan-400">kamu selesaikan dengan kode</span>?
+              </p>
+            </div>
+          </div>
+          <!-- Start Button -->
+          <div class="text-center flex-shrink-0">
+            <button
+              onclick="startLearning()"
+              class="group relative px-6 md:px-8 py-3 md:py-4 bg-gradient-to-r from-emerald-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-white text-base md:text-lg font-bold rounded-xl shadow-2xl transition-all duration-300 transform hover:scale-105 glow-green"
+            >
+              <span class="flex items-center gap-2 md:gap-3">
+                <span>Mulai Belajar Python</span>
+                <svg
+                  class="w-5 h-5 md:w-6 md:h-6 transform group-hover:translate-x-1 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 7l5 5m0 0l-5 5m5-5H6"
+                  /></svg
+              ></span>
+            </button>
+            <p class="mt-3 md:mt-4 text-xs md:text-sm text-slate-500">
+              Informatika Kelas 11 • Algoritma Pemrograman
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="app" class="h-full flex-col hidden">
+      <!-- Header -->
+      <header
+        class="bg-gradient-to-r from-violet-950 via-slate-900 to-violet-950 px-4 py-3 flex items-center justify-between border-b border-violet-800/30 shrink-0"
+      >
+        <div class="flex items-center gap-3">
+          <button
+            onclick="backToIntro()"
+            class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition-colors border border-slate-700/50 group"
+            title="Kembali ke Halaman Awal"
+          >
+            <svg
+              class="w-5 h-5 text-violet-300 group-hover:text-white transition-colors"
+              fill="none"
+              stroke="currentColor"
+              viewbox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
+          </button>
+          <div
+            class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-lg glow-green"
+          >
+            <svg
+              class="w-6 h-6 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewbox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+              />
+            </svg>
+          </div>
+          <div>
+            <h1
+              id="app-title"
+              class="text-xl font-bold bg-gradient-to-r from-white to-violet-200 bg-clip-text text-transparent"
+            >
+              Python Code Simulator
+            </h1>
+            <p class="text-xs text-violet-300/70">
+              Informatika Kelas 11 • Algoritma Pemrograman
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span
+            id="welcome-msg"
+            class="text-sm text-violet-300/80 hidden lg:block"
+            >Selamat datang di Python Simulator!</span
+          >
+          <div
+            class="flex items-center gap-2 bg-slate-800/60 rounded-full px-3 py-1.5 border border-slate-700/50"
+          >
+            <div
+              class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+            ></div>
+            <span class="text-xs text-emerald-300 code-font font-medium"
+              >Python 3.11</span
+            >
+          </div>
+        </div>
+      </header>
+      <!-- Main Content -->
+      <div class="flex-1 flex overflow-hidden">
+        <!-- Sidebar - Modules -->
+        <aside
+          class="w-64 lg:w-72 bg-slate-900/80 border-r border-slate-800/50 flex flex-col shrink-0 overflow-hidden"
+        >
+          <div class="p-3 border-b border-slate-800/50 shrink-0">
+            <h2
+              class="text-sm font-semibold text-violet-300 flex items-center gap-2"
+            >
+              <svg
+                class="w-4 h-4 text-amber-400"
+                fill="currentColor"
+                viewbox="0 0 20 20"
+              >
+                <path
+                  d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"
+                />
+              </svg>
+              Modul Pembelajaran
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Klik untuk memuat contoh kode
+            </p>
+          </div>
+          <div
+            class="flex-1 overflow-y-auto p-2 space-y-1.5 scrollbar-custom"
+            id="module-list"
+          ></div>
+          <!-- Tips Section -->
+          <div
+            class="p-3 border-t border-slate-800/50 bg-slate-900/50 shrink-0"
+          >
+            <div
+              class="bg-gradient-to-r from-violet-900/30 to-indigo-900/30 rounded-lg p-3 border border-violet-700/30"
+            >
+              <h3
+                class="text-xs font-semibold text-violet-300 mb-2 flex items-center gap-1"
+              >
+                <svg class="w-3 h-3" fill="currentColor" viewbox="0 0 20 20">
+                  <path
+                    fill-rule="evenodd"
+                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                Tips Cepat
+              </h3>
+              <ul class="text-xs text-slate-400 space-y-1">
+                <li>
+                  •
+                  <kbd class="px-1 py-0.5 bg-slate-800 rounded text-violet-300"
+                    >Ctrl+Enter</kbd
+                  >
+                  Jalankan
+                </li>
+                <li>
+                  •
+                  <kbd class="px-1 py-0.5 bg-slate-800 rounded text-violet-300"
+                    >Tab</kbd
+                  >
+                  Indentasi
+                </li>
+                <li>• Tulis kode sendiri di editor!</li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+        <!-- Main Editor Area -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+          <!-- Toolbar -->
+          <div
+            class="bg-slate-900/90 border-b border-slate-800/50 flex items-center justify-between px-3 py-2 shrink-0"
+          >
+            <div class="flex items-center gap-2">
+              <span id="current-file" class="text-xs text-slate-500 code-font"
+                >main.py</span
+              >
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                onclick="clearEditor()"
+                class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-all flex items-center gap-1.5 border border-slate-700/50"
+              >
+                <svg
+                  class="w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  />
+                </svg>
+                Bersihkan
+              </button>
+              <button
+                id="run-btn"
+                onclick="runCode()"
+                class="px-4 py-1.5 text-sm bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-semibold rounded-lg transition-all flex items-center gap-2 shadow-lg glow-green"
+              >
+                <svg
+                  id="run-icon"
+                  class="w-4 h-4"
+                  fill="currentColor"
+                  viewbox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                    clip-rule="evenodd"
+                  /></svg
+                ><span id="run-text">Jalankan</span>
+              </button>
+            </div>
+          </div>
+          <!-- Editor & Output Panels -->
+          <div id="editor-panel" class="flex-1 flex overflow-hidden">
+            <!-- Code Editor -->
+            <div class="flex-1 flex flex-col overflow-hidden editor-bg">
+              <div class="flex-1 flex overflow-hidden">
+                <!-- Line Numbers -->
+                <div
+                  id="line-numbers"
+                  class="line-num code-font text-xs py-3 text-right pr-3 text-slate-600 select-none bg-slate-950/30 overflow-hidden shrink-0"
+                ></div>
+                <!-- Code Textarea -->
+                <div class="flex-1 relative overflow-hidden">
+                  <textarea
+                    id="code-editor"
+                    class="code-font absolute inset-0 w-full h-full bg-transparent text-slate-100 p-3 text-sm resize-none focus:outline-none overflow-auto scrollbar-custom leading-relaxed"
+                    placeholder="# Tulis kode Python Anda di sini...
+# Contoh:
+
+nama = input('Siapa nama kamu? ')
+print(f'Halo, {nama}!')
+
+# Operasi matematika
+a = 10
+b = 5
+print(a + b)"
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="off"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+            <!-- Output Terminal -->
+            <div
+              class="w-80 lg:w-96 terminal-bg border-l border-slate-800/50 flex flex-col overflow-hidden shrink-0"
+            >
+              <div
+                class="px-3 py-2 border-b border-slate-800/50 flex items-center justify-between shrink-0 bg-slate-900/50"
+              >
+                <div class="flex items-center gap-2">
+                  <div class="flex gap-1.5">
+                    <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                  </div>
+                  <span class="text-xs font-medium text-slate-400 ml-2"
+                    >Terminal Output</span
+                  >
+                </div>
+                <button
+                  onclick="clearOutput()"
+                  class="text-xs text-slate-500 hover:text-slate-300 transition-colors px-2 py-0.5 rounded hover:bg-slate-800"
+                >
+                  Clear
+                </button>
+              </div>
+              <div
+                id="output-container"
+                class="flex-1 p-3 overflow-auto scrollbar-custom"
+              >
+                <div id="output" class="code-font text-sm space-y-0.5">
+                  <div class="text-slate-500 flex items-center gap-2">
+                    <span class="text-emerald-400">❯</span>
+                    <span>Siap menjalankan kode Python...</span>
+                  </div>
+                </div>
+                <!-- Input Area -->
+                <div id="input-area" class="hidden mt-3">
+                  <label
+                    for="user-input"
+                    class="text-amber-400 code-font text-sm block mb-1"
+                    id="input-prompt"
+                    >Input:</label
+                  >
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="text"
+                      id="user-input"
+                      class="flex-1 bg-slate-800/50 border border-slate-700 rounded px-3 py-2 text-sm code-font text-white focus:outline-none focus:border-emerald-500"
+                      placeholder="Ketik input..."
+                      onkeypress="handleInputKeypress(event)"
+                    />
+                    <button
+                      onclick="submitInput()"
+                      class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm rounded transition-colors font-medium"
+                    >
+                      Enter
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <!-- Status Bar -->
+              <div
+                class="px-3 py-2 border-t border-slate-800/50 bg-slate-900/30 flex items-center justify-between text-xs shrink-0"
+              >
+                <div class="flex items-center gap-2">
+                  <span
+                    id="status-indicator"
+                    class="w-2 h-2 rounded-full bg-slate-500"
+                  ></span>
+                  <span id="status-text" class="text-slate-400">Siap</span>
+                </div>
+                <span id="exec-time" class="text-slate-600 code-font"></span>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script>
+      // =====================================================
+      // CONFIGURATION
+      // =====================================================
+      const defaultConfig = {
+        app_title: "Python Code Simulator",
+        welcome_message: "Selamat datang di Python Simulator!",
+        slider_height: "20rem",
+        background_color: "#020617",
+        surface_color: "#0f172a",
+        text_color: "#f1f5f9",
+        primary_action: "#10b981",
+        secondary_action: "#8b5cf6",
+      };
+
+      // =====================================================
+      // LESSON MODULES
+      // =====================================================
+      const modules = [
+        {
+          id: 1,
+          title: "Hello World",
+          level: "Dasar",
+          color: "emerald",
+          icon: "👋",
+          description: "Output dan print",
+          code: `# Hello World - Program pertama
+print("Selamat datang di Python!")
+print("Belajar pemrograman itu menyenangkan")
+print("-" * 30)
+
+nama = "Siswa Kelas 11"
+print(f"Halo, {nama}!")`,
+        },
+        {
+          id: 2,
+          title: "Input & Variabel",
+          level: "Dasar",
+          color: "blue",
+          icon: "📝",
+          description: "Menerima input user",
+          code: `# Input dari pengguna
+nama = input("Siapa nama kamu? ")
+usia = input("Berapa usiamu? ")
+
+print(f"Halo {nama}!")
+print(f"Usiamu adalah {usia} tahun")`,
+        },
+        {
+          id: 3,
+          title: "Operasi Matematika",
+          level: "Dasar",
+          color: "purple",
+          icon: "🔢",
+          description: "Perhitungan dasar",
+          code: `# Operasi Matematika
+a = 15
+b = 4
+
+print(f"a = {a}, b = {b}")
+print(f"Penjumlahan: {a} + {b} = {a + b}")
+print(f"Pengurangan: {a} - {b} = {a - b}")
+print(f"Perkalian: {a} * {b} = {a * b}")
+print(f"Pembagian: {a} / {b} = {a / b}")
+print(f"Sisa bagi: {a} % {b} = {a % b}")
+print(f"Pangkat: {a} ** 2 = {a ** 2}")`,
+        },
+        {
+          id: 4,
+          title: "Percabangan If-Else",
+          level: "Menengah",
+          color: "amber",
+          icon: "🔀",
+          description: "Logika kondisional",
+          code: `# Percabangan If-Else
+nilai = 85
+
+print(f"Nilai: {nilai}")
+
+if nilai >= 90:
+    print("Predikat: A (Sangat Baik)")
+elif nilai >= 80:
+    print("Predikat: B (Baik)")
+elif nilai >= 70:
+    print("Predikat: C (Cukup)")
+else:
+    print("Predikat: D (Perlu Perbaikan)")`,
+        },
+        {
+          id: 5,
+          title: "Perulangan For",
+          level: "Menengah",
+          color: "pink",
+          icon: "🔁",
+          description: "Loop dan iterasi",
+          code: `# Perulangan For
+print("Menghitung 1 sampai 5:")
+for i in range(1, 6):
+    print(f"  Angka: {i}")
+
+print()
+print("Daftar buah:")
+buah = ["Apel", "Mangga", "Jeruk"]
+for item in buah:
+    print(f"  - {item}")`,
+        },
+        {
+          id: 6,
+          title: "Fungsi",
+          level: "Lanjutan",
+          color: "cyan",
+          icon: "⚙️",
+          description: "Membuat fungsi",
+          code: `# Fungsi Python
+def sapa(nama):
+    return f"Halo, {nama}!"
+
+def luas_persegi(sisi):
+    return sisi * sisi
+
+def predikat(nilai):
+    if nilai >= 80:
+        return "A"
+    elif nilai >= 70:
+        return "B"
+    else:
+        return "C"
+
+# Memanggil fungsi
+print(sapa("Andi"))
+print(f"Luas persegi sisi 5: {luas_persegi(5)}")
+print(f"Nilai 85 = Predikat {predikat(85)}")`,
+        },
+      ];
+
+      // =====================================================
+      // INTRO SCREEN - IMAGE SLIDER
+      // =====================================================
+      function initImageSlider() {
+        const sliderHandle = document.getElementById("slider-handle");
+        const afterImage = document.getElementById("after-image");
+        const beforeLabel = document.getElementById("before-label");
+        const afterLabel = document.getElementById("after-label");
+        const container = sliderHandle?.parentElement;
+
+        if (!sliderHandle || !afterImage || !container) return;
+
+        let isDragging = false;
+
+        function updateSlider(clientX) {
+          const rect = container.getBoundingClientRect();
+          let position = ((clientX - rect.left) / rect.width) * 100;
+          position = Math.max(0, Math.min(100, position));
+
+          sliderHandle.style.left = position + "%";
+          afterImage.style.clipPath = `inset(0 ${100 - position}% 0 0)`;
+
+          // Hide labels when slider touches them
+          const labelThreshold = 15; // percentage from edge
+
+          if (position < labelThreshold) {
+            beforeLabel.style.opacity = "0";
+          } else {
+            beforeLabel.style.opacity = "1";
+          }
+
+          if (position > 100 - labelThreshold) {
+            afterLabel.style.opacity = "0";
+          } else {
+            afterLabel.style.opacity = "1";
+          }
+        }
+
+        sliderHandle.addEventListener("mousedown", (e) => {
+          isDragging = true;
+          e.preventDefault();
+        });
+
+        document.addEventListener("mousemove", (e) => {
+          if (isDragging) {
+            updateSlider(e.clientX);
+          }
+        });
+
+        document.addEventListener("mouseup", () => {
+          isDragging = false;
+        });
+
+        // Touch support
+        sliderHandle.addEventListener("touchstart", (e) => {
+          isDragging = true;
+          e.preventDefault();
+        });
+
+        document.addEventListener("touchmove", (e) => {
+          if (isDragging && e.touches.length > 0) {
+            updateSlider(e.touches[0].clientX);
+          }
+        });
+
+        document.addEventListener("touchend", () => {
+          isDragging = false;
+        });
+      }
+
+      function startLearning() {
+        const introScreen = document.getElementById("intro-screen");
+        const appScreen = document.getElementById("app");
+
+        introScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+        appScreen.classList.add("flex");
+      }
+
+      function backToIntro() {
+        const introScreen = document.getElementById("intro-screen");
+        const appScreen = document.getElementById("app");
+
+        appScreen.classList.add("hidden");
+        appScreen.classList.remove("flex");
+        introScreen.classList.remove("hidden");
+
+        // Clear editor and output when going back
+        clearEditor();
+        clearOutput();
+      }
+
+      // =====================================================
+      // PYTHON INTERPRETER - COMPLETE REWRITE
+      // =====================================================
+      class PythonInterpreter {
+        constructor() {
+          this.reset();
+          this.inputQueue = [];
+          this.waitingForInput = false;
+          this.inputCallback = null;
+          this.currentInputPrompt = "";
+        }
+
+        reset() {
+          this.output = [];
+          this.globalVars = {};
+          this.functions = {};
+          this.error = null;
+          this.inputQueue = [];
+          this.waitingForInput = false;
+          this.inputCallback = null;
+          this.executionStack = [];
+        }
+
+        // Main entry point
+        async run(code, onOutput, onInputRequest) {
+          this.reset();
+          this.onOutput = onOutput || (() => {});
+          this.onInputRequest = onInputRequest || (() => {});
+
+          try {
+            const lines = code.split("\n");
+
+            // First pass: collect all function definitions
+            this.collectFunctions(lines);
+
+            // Second pass: execute code
+            await this.executeLines(lines, this.globalVars);
+
+            return { success: true, output: this.output };
+          } catch (err) {
+            return { success: false, error: err.message, output: this.output };
+          }
+        }
+
+        // Collect function definitions
+        collectFunctions(lines) {
+          let i = 0;
+          while (i < lines.length) {
+            const line = lines[i];
+            const trimmed = line.trim();
+
+            if (trimmed.startsWith("def ") && trimmed.endsWith(":")) {
+              const match = trimmed.match(/^def\s+(\w+)\s*\(([^)]*)\)\s*:$/);
+              if (match) {
+                const funcName = match[1];
+                const paramsStr = match[2];
+                const params = this.parseParameters(paramsStr);
+
+                // Find function body
+                const baseIndent = this.getIndent(lines[i + 1] || "    ");
+                let bodyEnd = i + 1;
+
+                while (bodyEnd < lines.length) {
+                  const nextLine = lines[bodyEnd];
+                  const nextTrimmed = nextLine.trim();
+
+                  if (nextTrimmed === "" || nextTrimmed.startsWith("#")) {
+                    bodyEnd++;
+                    continue;
+                  }
+
+                  if (this.getIndent(nextLine) >= baseIndent) {
+                    bodyEnd++;
+                  } else {
+                    break;
+                  }
+                }
+
+                this.functions[funcName] = {
+                  params,
+                  body: lines.slice(i + 1, bodyEnd),
+                  baseIndent,
+                };
+
+                i = bodyEnd;
+                continue;
+              }
+            }
+            i++;
+          }
+        }
+
+        parseParameters(paramsStr) {
+          if (!paramsStr.trim()) return [];
+
+          const params = [];
+          let current = "";
+          let depth = 0;
+
+          for (const char of paramsStr) {
+            if (char === "(" || char === "[" || char === "{") depth++;
+            else if (char === ")" || char === "]" || char === "}") depth--;
+            else if (char === "," && depth === 0) {
+              params.push(this.parseParam(current.trim()));
+              current = "";
+              continue;
+            }
+            current += char;
+          }
+
+          if (current.trim()) {
+            params.push(this.parseParam(current.trim()));
+          }
+
+          return params;
+        }
+
+        parseParam(param) {
+          const eqIdx = param.indexOf("=");
+          if (eqIdx > 0) {
+            return {
+              name: param.substring(0, eqIdx).trim(),
+              default: param.substring(eqIdx + 1).trim(),
+            };
+          }
+          return { name: param, default: undefined };
+        }
+
+        // Execute lines of code
+        async executeLines(lines, scope, baseIndent = 0) {
+          let i = 0;
+
+          while (i < lines.length) {
+            const line = lines[i];
+            const trimmed = line.trim();
+            const indent = this.getIndent(line);
+
+            // Skip empty lines and comments
+            if (!trimmed || trimmed.startsWith("#")) {
+              i++;
+              continue;
+            }
+
+            // Skip docstrings
+            if (trimmed.startsWith('"""') || trimmed.startsWith("'''")) {
+              const quote = trimmed.substring(0, 3);
+              if (trimmed.length > 6 && trimmed.endsWith(quote)) {
+                i++;
+                continue;
+              }
+              i++;
+              while (i < lines.length && !lines[i].includes(quote)) {
+                i++;
+              }
+              i++;
+              continue;
+            }
+
+            // Skip function definitions (already collected)
+            if (trimmed.startsWith("def ") && trimmed.endsWith(":")) {
+              i = this.skipBlock(lines, i);
+              continue;
+            }
+
+            // Handle if __name__ == "__main__":
+            if (
+              trimmed.includes("if __name__") &&
+              trimmed.includes("__main__")
+            ) {
+              const blockLines = this.getBlockLines(lines, i);
+              await this.executeLines(blockLines, scope);
+              i = this.skipBlock(lines, i);
+              continue;
+            }
+
+            // Handle if statement
+            if (trimmed.startsWith("if ") && trimmed.endsWith(":")) {
+              const result = await this.handleIfStatement(lines, i, scope);
+              i = result.nextIndex;
+              if (result.returned) return result;
+              continue;
+            }
+
+            // Handle for loop
+            if (trimmed.startsWith("for ") && trimmed.endsWith(":")) {
+              const result = await this.handleForLoop(lines, i, scope);
+              i = result.nextIndex;
+              if (result.returned) return result;
+              continue;
+            }
+
+            // Handle while loop
+            if (trimmed.startsWith("while ") && trimmed.endsWith(":")) {
+              const result = await this.handleWhileLoop(lines, i, scope);
+              i = result.nextIndex;
+              if (result.returned) return result;
+              continue;
+            }
+
+            // Handle return statement
+            if (trimmed.startsWith("return")) {
+              const expr = trimmed.substring(6).trim();
+              const value = expr ? await this.evaluate(expr, scope) : null;
+              return { returned: true, value, nextIndex: i + 1 };
+            }
+
+            // Execute single statement
+            await this.executeStatement(trimmed, scope);
+            i++;
+          }
+
+          return { returned: false, nextIndex: lines.length };
+        }
+
+        // Execute a single statement
+        async executeStatement(stmt, scope) {
+          const trimmed = stmt.trim();
+
+          // Handle print
+          if (trimmed.startsWith("print(") && trimmed.endsWith(")")) {
+            await this.handlePrint(trimmed, scope);
+            return;
+          }
+
+          // Handle augmented assignment
+          const augMatch = trimmed.match(
+            /^(\w+)\s*(\+=|-=|\*=|\/=|\/\/=|%=|\*\*=)\s*(.+)$/
+          );
+          if (augMatch) {
+            const varName = augMatch[1];
+            const op = augMatch[2];
+            const valueExpr = augMatch[3];
+            const currentVal = scope[varName] ?? this.globalVars[varName] ?? 0;
+            const addVal = await this.evaluate(valueExpr, scope);
+
+            let newVal;
+            switch (op) {
+              case "+=":
+                newVal = currentVal + addVal;
+                break;
+              case "-=":
+                newVal = currentVal - addVal;
+                break;
+              case "*=":
+                newVal = currentVal * addVal;
+                break;
+              case "/=":
+                newVal = currentVal / addVal;
+                break;
+              case "//=":
+                newVal = Math.floor(currentVal / addVal);
+                break;
+              case "%=":
+                newVal = currentVal % addVal;
+                break;
+              case "**=":
+                newVal = Math.pow(currentVal, addVal);
+                break;
+            }
+
+            if (scope === this.globalVars) {
+              this.globalVars[varName] = newVal;
+            } else {
+              scope[varName] = newVal;
+            }
+            return;
+          }
+
+          // Handle assignment
+          if (this.isAssignment(trimmed)) {
+            await this.handleAssignment(trimmed, scope);
+            return;
+          }
+
+          // Handle function call as expression
+          const funcMatch = trimmed.match(/^(\w+)\s*\((.*)\)$/);
+          if (funcMatch && this.functions[funcMatch[1]]) {
+            await this.callFunction(funcMatch[1], funcMatch[2], scope);
+            return;
+          }
+
+          // Handle method calls
+          if (trimmed.includes(".") && trimmed.includes("(")) {
+            await this.evaluate(trimmed, scope);
+            return;
+          }
+        }
+
+        isAssignment(stmt) {
+          // Check if it's an assignment (not comparison)
+          let inString = false;
+          let stringChar = "";
+
+          for (let i = 0; i < stmt.length; i++) {
+            const char = stmt[i];
+
+            if (!inString && (char === '"' || char === "'")) {
+              inString = true;
+              stringChar = char;
+            } else if (
+              inString &&
+              char === stringChar &&
+              stmt[i - 1] !== "\\"
+            ) {
+              inString = false;
+            } else if (
+              !inString &&
+              char === "=" &&
+              stmt[i - 1] !== "=" &&
+              stmt[i - 1] !== "!" &&
+              stmt[i - 1] !== "<" &&
+              stmt[i - 1] !== ">" &&
+              stmt[i + 1] !== "="
+            ) {
+              return true;
+            }
+          }
+          return false;
+        }
+
+        // Handle print statement
+        async handlePrint(stmt, scope) {
+          const content = stmt.slice(6, -1).trim();
+
+          if (!content) {
+            this.output.push("");
+            this.onOutput("");
+            return;
+          }
+
+          const args = await this.parseArgumentList(content, scope);
+          const result = args.map((a) => this.stringify(a)).join(" ");
+          this.output.push(result);
+          this.onOutput(result);
+        }
+
+        // Handle assignment
+        async handleAssignment(stmt, scope) {
+          // Handle tuple unpacking: a, b = ...
+          if (
+            (stmt.includes(",") && !stmt.includes("(")) ||
+            (stmt.includes(",") && stmt.indexOf(",") < stmt.indexOf("("))
+          ) {
+            const eqIdx = this.findAssignmentOperator(stmt);
+            if (eqIdx > 0) {
+              const leftPart = stmt.substring(0, eqIdx).trim();
+              const rightPart = stmt.substring(eqIdx + 1).trim();
+
+              // Check if left has commas (tuple unpacking)
+              if (
+                leftPart.includes(",") &&
+                !leftPart.startsWith("[") &&
+                !leftPart.startsWith("(")
+              ) {
+                const varNames = leftPart.split(",").map((v) => v.trim());
+                const value = await this.evaluate(rightPart, scope);
+
+                if (Array.isArray(value)) {
+                  varNames.forEach((name, idx) => {
+                    if (scope === this.globalVars) {
+                      this.globalVars[name] = value[idx];
+                    } else {
+                      scope[name] = value[idx];
+                    }
+                  });
+                  return;
+                }
+              }
+            }
+          }
+
+          // Regular assignment
+          const eqIdx = this.findAssignmentOperator(stmt);
+          if (eqIdx === -1) return;
+
+          const left = stmt.substring(0, eqIdx).trim();
+          const right = stmt.substring(eqIdx + 1).trim();
+          const value = await this.evaluate(right, scope);
+
+          // Handle indexed assignment: arr[i] = value or dict["key"] = value
+          const bracketMatch = left.match(/^(\w+)\s*\[(.+)\]$/);
+          if (bracketMatch) {
+            const objName = bracketMatch[1];
+            const keyExpr = bracketMatch[2];
+            const key = await this.evaluate(keyExpr, scope);
+            const obj = scope[objName] ?? this.globalVars[objName];
+
+            if (obj && typeof obj === "object") {
+              obj[key] = value;
+            }
+            return;
+          }
+
+          // Simple variable assignment
+          if (scope === this.globalVars) {
+            this.globalVars[left] = value;
+          } else {
+            scope[left] = value;
+          }
+        }
+
+        findAssignmentOperator(stmt) {
+          let inString = false;
+          let stringChar = "";
+          let depth = 0;
+
+          for (let i = 0; i < stmt.length; i++) {
+            const char = stmt[i];
+
+            if (!inString && (char === '"' || char === "'")) {
+              inString = true;
+              stringChar = char;
+            } else if (
+              inString &&
+              char === stringChar &&
+              stmt[i - 1] !== "\\"
+            ) {
+              inString = false;
+            } else if (!inString) {
+              if (char === "(" || char === "[" || char === "{") depth++;
+              else if (char === ")" || char === "]" || char === "}") depth--;
+              else if (
+                depth === 0 &&
+                char === "=" &&
+                stmt[i - 1] !== "=" &&
+                stmt[i - 1] !== "!" &&
+                stmt[i - 1] !== "<" &&
+                stmt[i - 1] !== ">" &&
+                stmt[i + 1] !== "="
+              ) {
+                return i;
+              }
+            }
+          }
+          return -1;
+        }
+
+        // Handle if statement
+        async handleIfStatement(lines, startIndex, scope) {
+          const branches = [];
+          let i = startIndex;
+
+          // Collect all branches
+          while (i < lines.length) {
+            const line = lines[i];
+            const trimmed = line.trim();
+            const indent = this.getIndent(line);
+            const startIndent = this.getIndent(lines[startIndex]);
+
+            if (
+              i > startIndex &&
+              indent <= startIndent &&
+              trimmed &&
+              !trimmed.startsWith("#")
+            ) {
+              if (
+                !trimmed.startsWith("elif ") &&
+                !trimmed.startsWith("else:")
+              ) {
+                break;
+              }
+            }
+
+            if (
+              trimmed.startsWith("if ") &&
+              trimmed.endsWith(":") &&
+              i === startIndex
+            ) {
+              const cond = trimmed.slice(3, -1).trim();
+              const bodyLines = this.getBlockLines(lines, i);
+              branches.push({ type: "if", condition: cond, body: bodyLines });
+              i = this.skipBlock(lines, i);
+            } else if (trimmed.startsWith("elif ") && trimmed.endsWith(":")) {
+              const cond = trimmed.slice(5, -1).trim();
+              const bodyLines = this.getBlockLines(lines, i);
+              branches.push({ type: "elif", condition: cond, body: bodyLines });
+              i = this.skipBlock(lines, i);
+            } else if (trimmed === "else:") {
+              const bodyLines = this.getBlockLines(lines, i);
+              branches.push({ type: "else", condition: null, body: bodyLines });
+              i = this.skipBlock(lines, i);
+            } else {
+              i++;
+            }
+          }
+
+          // Execute first matching branch
+          for (const branch of branches) {
+            if (
+              branch.type === "else" ||
+              (await this.evaluateCondition(branch.condition, scope))
+            ) {
+              const result = await this.executeLines(branch.body, scope);
+              if (result.returned) return { ...result, nextIndex: i };
+              break;
+            }
+          }
+
+          return { returned: false, nextIndex: i };
+        }
+
+        // Handle for loop
+        async handleForLoop(lines, startIndex, scope) {
+          const line = lines[startIndex].trim();
+          const match = line.match(/^for\s+(.+)\s+in\s+(.+):$/);
+          if (!match) return { nextIndex: startIndex + 1 };
+
+          const varsStr = match[1].trim();
+          const iterableExpr = match[2].trim();
+          let iterable = await this.evaluate(iterableExpr, scope);
+
+          const bodyLines = this.getBlockLines(lines, startIndex);
+          const nextIndex = this.skipBlock(lines, startIndex);
+          const loopVars = varsStr.split(",").map((v) => v.trim());
+
+          if (!iterable) {
+            return { returned: false, nextIndex };
+          }
+
+          // Convert to array if needed
+          if (!Array.isArray(iterable)) {
+            if (typeof iterable === "object" && iterable !== null) {
+              iterable = Object.entries(iterable);
+            } else if (typeof iterable === "string") {
+              iterable = iterable.split("");
+            } else {
+              return { returned: false, nextIndex };
+            }
+          }
+
+          for (const item of iterable) {
+            // Bind loop variables
+            if (loopVars.length === 1) {
+              scope[loopVars[0]] = item;
+            } else if (Array.isArray(item)) {
+              loopVars.forEach((v, idx) => {
+                scope[v] = item[idx];
+              });
+            }
+
+            const result = await this.executeLines(bodyLines, scope);
+            if (result.returned) return { ...result, nextIndex };
+          }
+
+          return { returned: false, nextIndex };
+        }
+
+        // Handle while loop
+        async handleWhileLoop(lines, startIndex, scope) {
+          const line = lines[startIndex].trim();
+          const match = line.match(/^while\s+(.+):$/);
+          if (!match) return { nextIndex: startIndex + 1 };
+
+          const condition = match[1].trim();
+          const bodyLines = this.getBlockLines(lines, startIndex);
+          const nextIndex = this.skipBlock(lines, startIndex);
+
+          let iterations = 0;
+          const maxIterations = 10000;
+
+          while (
+            (await this.evaluateCondition(condition, scope)) &&
+            iterations < maxIterations
+          ) {
+            const result = await this.executeLines(bodyLines, scope);
+            if (result.returned) return { ...result, nextIndex };
+            iterations++;
+          }
+
+          return { returned: false, nextIndex };
+        }
+
+        // Get lines of a block (indented section)
+        getBlockLines(lines, startIndex) {
+          const result = [];
+          let i = startIndex + 1;
+
+          if (i >= lines.length) return result;
+
+          // Find base indent of block
+          let baseIndent = -1;
+          for (let j = i; j < lines.length; j++) {
+            if (lines[j].trim() && !lines[j].trim().startsWith("#")) {
+              baseIndent = this.getIndent(lines[j]);
+              break;
+            }
+          }
+
+          if (baseIndent === -1) return result;
+
+          while (i < lines.length) {
+            const line = lines[i];
+            const trimmed = line.trim();
+            const indent = this.getIndent(line);
+
+            if (trimmed === "" || trimmed.startsWith("#")) {
+              result.push(line);
+              i++;
+              continue;
+            }
+
+            if (indent >= baseIndent) {
+              result.push(line);
+              i++;
+            } else {
+              break;
+            }
+          }
+
+          return result;
+        }
+
+        // Skip a block and return next line index
+        skipBlock(lines, startIndex) {
+          let i = startIndex + 1;
+
+          if (i >= lines.length) return i;
+
+          // Find base indent of block
+          let baseIndent = -1;
+          for (let j = i; j < lines.length; j++) {
+            if (lines[j].trim() && !lines[j].trim().startsWith("#")) {
+              baseIndent = this.getIndent(lines[j]);
+              break;
+            }
+          }
+
+          if (baseIndent === -1) return i;
+
+          while (i < lines.length) {
+            const line = lines[i];
+            const trimmed = line.trim();
+            const indent = this.getIndent(line);
+
+            if (trimmed === "" || trimmed.startsWith("#")) {
+              i++;
+              continue;
+            }
+
+            if (indent >= baseIndent) {
+              i++;
+            } else {
+              break;
+            }
+          }
+
+          return i;
+        }
+
+        getIndent(line) {
+          const match = line.match(/^(\s*)/);
+          return match ? match[1].length : 0;
+        }
+
+        // Evaluate an expression
+        async evaluate(expr, scope) {
+          expr = expr.trim();
+
+          // Handle None, True, False
+          if (expr === "None") return null;
+          if (expr === "True") return true;
+          if (expr === "False") return false;
+
+          // Handle numbers
+          if (/^-?\d+$/.test(expr)) return parseInt(expr, 10);
+          if (/^-?\d+\.\d+$/.test(expr)) return parseFloat(expr);
+
+          // Handle f-strings
+          if (expr.startsWith('f"') || expr.startsWith("f'")) {
+            return await this.evaluateFString(expr, scope);
+          }
+
+          // Handle regular strings
+          if (
+            (expr.startsWith('"') && expr.endsWith('"')) ||
+            (expr.startsWith("'") && expr.endsWith("'"))
+          ) {
+            return this.unescapeString(expr.slice(1, -1));
+          }
+
+          // Handle triple-quoted strings
+          if (expr.startsWith('"""') && expr.endsWith('"""')) {
+            return expr.slice(3, -3);
+          }
+          if (expr.startsWith("'''") && expr.endsWith("'''")) {
+            return expr.slice(3, -3);
+          }
+
+          // Handle list literal
+          if (expr.startsWith("[") && expr.endsWith("]")) {
+            return await this.parseList(expr, scope);
+          }
+
+          // Handle dict literal
+          if (expr.startsWith("{") && expr.endsWith("}")) {
+            return await this.parseDict(expr, scope);
+          }
+
+          // Handle tuple literal
+          if (expr.startsWith("(") && expr.endsWith(")")) {
+            const inner = expr.slice(1, -1).trim();
+            if (inner.includes(",")) {
+              return await this.parseList("[" + inner + "]", scope);
+            }
+            // Single value in parentheses
+            return await this.evaluate(inner, scope);
+          }
+
+          // Handle input() function
+          if (expr.startsWith("input(") && expr.endsWith(")")) {
+            const promptExpr = expr.slice(6, -1).trim();
+            let prompt = "";
+            if (promptExpr) {
+              prompt = await this.evaluate(promptExpr, scope);
+            }
+            return await this.requestInput(prompt);
+          }
+
+          // Handle function calls: func(args)
+          const funcCallMatch = expr.match(/^(\w+)\s*\((.*)\)$/);
+          if (funcCallMatch) {
+            const funcName = funcCallMatch[1];
+            const argsStr = funcCallMatch[2];
+
+            // Check for user-defined function
+            if (this.functions[funcName]) {
+              return await this.callFunction(funcName, argsStr, scope);
+            }
+
+            // Check for built-in functions
+            return await this.callBuiltin(funcName, argsStr, scope);
+          }
+
+          // Handle method calls: obj.method(args)
+          const methodMatch = expr.match(/^(.+)\.(\w+)\s*\((.*)\)$/);
+          if (methodMatch) {
+            const objExpr = methodMatch[1];
+            const method = methodMatch[2];
+            const argsStr = methodMatch[3];
+            const obj = await this.evaluate(objExpr, scope);
+            const args = argsStr
+              ? await this.parseArgumentList(argsStr, scope)
+              : [];
+            return this.callMethod(obj, method, args);
+          }
+
+          // Handle property access: obj.prop
+          const propMatch = expr.match(/^(.+)\.(\w+)$/);
+          if (propMatch && !expr.includes("(")) {
+            const objExpr = propMatch[1];
+            const prop = propMatch[2];
+            const obj = await this.evaluate(objExpr, scope);
+            if (obj && typeof obj === "object") {
+              return obj[prop];
+            }
+          }
+
+          // Handle index access: obj[key]
+          const indexMatch = expr.match(/^(.+?)\[(.+)\]$/);
+          if (indexMatch) {
+            const objExpr = indexMatch[1];
+            const keyExpr = indexMatch[2];
+
+            // Handle slicing: obj[start:end]
+            if (keyExpr.includes(":")) {
+              const obj = await this.evaluate(objExpr, scope);
+              const parts = keyExpr.split(":");
+              const start = parts[0] ? await this.evaluate(parts[0], scope) : 0;
+              const end = parts[1]
+                ? await this.evaluate(parts[1], scope)
+                : Array.isArray(obj)
+                ? obj.length
+                : obj.length;
+              return Array.isArray(obj)
+                ? obj.slice(start, end)
+                : obj.slice(start, end);
+            }
+
+            const obj = await this.evaluate(objExpr, scope);
+            const key = await this.evaluate(keyExpr, scope);
+
+            if (Array.isArray(obj) || typeof obj === "string") {
+              const idx = key < 0 ? obj.length + key : key;
+              return obj[idx];
+            }
+            if (typeof obj === "object" && obj !== null) {
+              return obj[key];
+            }
+          }
+
+          // Handle variable reference
+          if (/^[a-zA-Z_]\w*$/.test(expr)) {
+            if (scope.hasOwnProperty(expr)) return scope[expr];
+            if (this.globalVars.hasOwnProperty(expr))
+              return this.globalVars[expr];
+            return undefined;
+          }
+
+          // Handle arithmetic/comparison expressions
+          return await this.evaluateComplex(expr, scope);
+        }
+
+        async evaluateComplex(expr, scope) {
+          // Handle ternary: value_if_true if condition else value_if_false
+          const ternaryMatch = expr.match(/^(.+?)\s+if\s+(.+?)\s+else\s+(.+)$/);
+          if (ternaryMatch) {
+            const condition = await this.evaluateCondition(
+              ternaryMatch[2],
+              scope
+            );
+            return condition
+              ? await this.evaluate(ternaryMatch[1].trim(), scope)
+              : await this.evaluate(ternaryMatch[3].trim(), scope);
+          }
+
+          // Handle string multiplication: "x" * n or n * "x"
+          const strMultMatch1 = expr.match(/^(['"])(.*?)\1\s*\*\s*(\d+)$/);
+          if (strMultMatch1) {
+            return strMultMatch1[2].repeat(parseInt(strMultMatch1[3], 10));
+          }
+          const strMultMatch2 = expr.match(/^(\d+)\s*\*\s*(['"])(.*?)\2$/);
+          if (strMultMatch2) {
+            return strMultMatch2[3].repeat(parseInt(strMultMatch2[1], 10));
+          }
+
+          // Handle 'not' operator
+          if (expr.startsWith("not ")) {
+            const inner = expr.substring(4).trim();
+            return !(await this.evaluateCondition(inner, scope));
+          }
+
+          // Handle 'in' operator: x in y
+          const inMatch = expr.match(/^(.+?)\s+in\s+(.+)$/);
+          if (inMatch) {
+            const left = await this.evaluate(inMatch[1].trim(), scope);
+            const right = await this.evaluate(inMatch[2].trim(), scope);
+            if (Array.isArray(right)) return right.includes(left);
+            if (typeof right === "string") return right.includes(left);
+            if (typeof right === "object" && right !== null)
+              return left in right;
+            return false;
+          }
+
+          // Handle 'not in' operator
+          const notInMatch = expr.match(/^(.+?)\s+not\s+in\s+(.+)$/);
+          if (notInMatch) {
+            const left = await this.evaluate(notInMatch[1].trim(), scope);
+            const right = await this.evaluate(notInMatch[2].trim(), scope);
+            if (Array.isArray(right)) return !right.includes(left);
+            if (typeof right === "string") return !right.includes(left);
+            if (typeof right === "object" && right !== null)
+              return !(left in right);
+            return true;
+          }
+
+          // For complex arithmetic, build and evaluate
+          return await this.evaluateArithmetic(expr, scope);
+        }
+
+        async evaluateArithmetic(expr, scope) {
+          // Replace variables with values and evaluate
+          let processed = "";
+          let i = 0;
+
+          while (i < expr.length) {
+            const char = expr[i];
+
+            // Handle strings
+            if (char === '"' || char === "'") {
+              const quote = char;
+              let str = char;
+              i++;
+              while (i < expr.length && expr[i] !== quote) {
+                if (expr[i] === "\\" && i + 1 < expr.length) {
+                  str += expr[i] + expr[i + 1];
+                  i += 2;
+                } else {
+                  str += expr[i];
+                  i++;
+                }
+              }
+              str += quote;
+              i++;
+              processed += str;
+              continue;
+            }
+
+            // Handle identifiers
+            if (/[a-zA-Z_]/.test(char)) {
+              let ident = "";
+              while (i < expr.length && /\w/.test(expr[i])) {
+                ident += expr[i];
+                i++;
+              }
+
+              // Check for Python keywords
+              if (ident === "and") {
+                processed += "&&";
+              } else if (ident === "or") {
+                processed += "||";
+              } else if (ident === "not") {
+                processed += "!";
+              } else if (ident === "True") {
+                processed += "true";
+              } else if (ident === "False") {
+                processed += "false";
+              } else if (ident === "None") {
+                processed += "null";
+              } else {
+                // Look up variable
+                const value = scope[ident] ?? this.globalVars[ident];
+                if (value !== undefined) {
+                  processed += JSON.stringify(value);
+                } else {
+                  processed += ident;
+                }
+              }
+              continue;
+            }
+
+            // Handle ** operator
+            if (char === "*" && expr[i + 1] === "*") {
+              processed += "**";
+              i += 2;
+              continue;
+            }
+
+            // Handle // operator (floor division)
+            if (char === "/" && expr[i + 1] === "/") {
+              processed += "/"; // Will handle floor in post-processing
+              i += 2;
+              continue;
+            }
+
+            processed += char;
+            i++;
+          }
+
+          try {
+            // Handle Python-style power operator
+            processed = processed.replace(/\*\*/g, "**");
+
+            // Use Function constructor for evaluation
+            const fn = new Function(`return ${processed}`);
+            return fn();
+          } catch {
+            return expr;
+          }
+        }
+
+        async evaluateCondition(condition, scope) {
+          const result = await this.evaluate(condition, scope);
+          return Boolean(result);
+        }
+
+        async evaluateFString(fstr, scope) {
+          const quote = fstr[1];
+          const content = fstr.slice(2, -1);
+          let result = "";
+          let i = 0;
+
+          while (i < content.length) {
+            if (content[i] === "{" && content[i + 1] !== "{") {
+              // Find matching closing brace
+              let depth = 1;
+              let j = i + 1;
+              while (j < content.length && depth > 0) {
+                if (content[j] === "{") depth++;
+                else if (content[j] === "}") depth--;
+                j++;
+              }
+
+              const exprPart = content.slice(i + 1, j - 1);
+
+              // Check for format spec
+              const colonIdx = this.findFormatColon(exprPart);
+              if (colonIdx > 0) {
+                const valueExpr = exprPart.slice(0, colonIdx).trim();
+                const formatSpec = exprPart.slice(colonIdx + 1).trim();
+                const value = await this.evaluate(valueExpr, scope);
+                result += this.formatValue(value, formatSpec);
+              } else {
+                const value = await this.evaluate(exprPart.trim(), scope);
+                result += this.stringify(value);
+              }
+
+              i = j;
+            } else if (content[i] === "{" && content[i + 1] === "{") {
+              result += "{";
+              i += 2;
+            } else if (content[i] === "}" && content[i + 1] === "}") {
+              result += "}";
+              i += 2;
+            } else {
+              result += content[i];
+              i++;
+            }
+          }
+
+          return result;
+        }
+
+        findFormatColon(expr) {
+          // Find colon that's not inside brackets/strings
+          let depth = 0;
+          let inString = false;
+          let stringChar = "";
+
+          for (let i = expr.length - 1; i >= 0; i--) {
+            const char = expr[i];
+
+            if (!inString && (char === '"' || char === "'")) {
+              inString = true;
+              stringChar = char;
+            } else if (inString && char === stringChar) {
+              inString = false;
+            } else if (!inString) {
+              if (char === ")" || char === "]" || char === "}") depth++;
+              else if (char === "(" || char === "[" || char === "{") depth--;
+              else if (char === ":" && depth === 0) {
+                return i;
+              }
+            }
+          }
+          return -1;
+        }
+
+        formatValue(value, spec) {
+          if (spec.endsWith("f")) {
+            const decimals = parseInt(spec.match(/\.(\d+)/)?.[1] || "6", 10);
+            return parseFloat(value).toFixed(decimals);
+          }
+          if (spec.endsWith("d")) {
+            return Math.floor(Number(value)).toString();
+          }
+          const widthMatch = spec.match(/^(\d+)/);
+          if (widthMatch) {
+            return String(value).padStart(parseInt(widthMatch[1], 10));
+          }
+          return String(value);
+        }
+
+        async parseList(expr, scope) {
+          const inner = expr.slice(1, -1).trim();
+          if (!inner) return [];
+
+          const items = await this.parseArgumentList(inner, scope);
+          return items;
+        }
+
+        async parseDict(expr, scope) {
+          const inner = expr.slice(1, -1).trim();
+          if (!inner) return {};
+
+          const dict = {};
+          const pairs = this.splitByComma(inner);
+
+          for (const pair of pairs) {
+            const colonIdx = pair.indexOf(":");
+            if (colonIdx === -1) continue;
+
+            const keyStr = pair.substring(0, colonIdx).trim();
+            const valueStr = pair.substring(colonIdx + 1).trim();
+
+            const key = await this.evaluate(keyStr, scope);
+            const value = await this.evaluate(valueStr, scope);
+            dict[key] = value;
+          }
+
+          return dict;
+        }
+
+        async parseArgumentList(argsStr, scope) {
+          const parts = this.splitByComma(argsStr);
+          const results = [];
+
+          for (const part of parts) {
+            results.push(await this.evaluate(part.trim(), scope));
+          }
+
+          return results;
+        }
+
+        splitByComma(str) {
+          const result = [];
+          let current = "";
+          let depth = 0;
+          let inString = false;
+          let stringChar = "";
+
+          for (let i = 0; i < str.length; i++) {
+            const char = str[i];
+
+            if (!inString && (char === '"' || char === "'")) {
+              inString = true;
+              stringChar = char;
+              current += char;
+            } else if (inString && char === stringChar && str[i - 1] !== "\\") {
+              inString = false;
+              current += char;
+            } else if (
+              !inString &&
+              (char === "(" || char === "[" || char === "{")
+            ) {
+              depth++;
+              current += char;
+            } else if (
+              !inString &&
+              (char === ")" || char === "]" || char === "}")
+            ) {
+              depth--;
+              current += char;
+            } else if (!inString && char === "," && depth === 0) {
+              result.push(current.trim());
+              current = "";
+            } else {
+              current += char;
+            }
+          }
+
+          if (current.trim()) {
+            result.push(current.trim());
+          }
+
+          return result;
+        }
+
+        async callFunction(name, argsStr, scope) {
+          const func = this.functions[name];
+          if (!func) return null;
+
+          const args = argsStr
+            ? await this.parseArgumentList(argsStr, scope)
+            : [];
+
+          // Create local scope
+          const localScope = { ...this.globalVars };
+
+          // Bind parameters
+          func.params.forEach((param, idx) => {
+            if (idx < args.length) {
+              localScope[param.name] = args[idx];
+            } else if (param.default !== undefined) {
+              localScope[param.name] = this.evaluate(param.default, scope);
+            }
+          });
+
+          const result = await this.executeLines(func.body, localScope);
+          return result.returned ? result.value : null;
+        }
+
+        async callBuiltin(name, argsStr, scope) {
+          const args = argsStr
+            ? await this.parseArgumentList(argsStr, scope)
+            : [];
+
+          switch (name) {
+            case "print":
+              const output = args.map((a) => this.stringify(a)).join(" ");
+              this.output.push(output);
+              this.onOutput(output);
+              return null;
+
+            case "input":
+              return await this.requestInput(args[0] || "");
+
+            case "len":
+              return args[0]?.length ?? 0;
+
+            case "range":
+              if (args.length === 1)
+                return Array.from({ length: args[0] }, (_, i) => i);
+              if (args.length === 2)
+                return Array.from(
+                  { length: args[1] - args[0] },
+                  (_, i) => args[0] + i
+                );
+              if (args.length === 3) {
+                const result = [];
+                const step = args[2];
+                if (step > 0) {
+                  for (let i = args[0]; i < args[1]; i += step) result.push(i);
+                } else if (step < 0) {
+                  for (let i = args[0]; i > args[1]; i += step) result.push(i);
+                }
+                return result;
+              }
+              return [];
+
+            case "int":
+              return parseInt(args[0], 10) || 0;
+
+            case "float":
+              return parseFloat(args[0]) || 0;
+
+            case "str":
+              return String(args[0]);
+
+            case "bool":
+              return Boolean(args[0]);
+
+            case "abs":
+              return Math.abs(args[0]);
+
+            case "round":
+              return args.length > 1
+                ? Number(args[0].toFixed(args[1]))
+                : Math.round(args[0]);
+
+            case "min":
+              if (args.length === 1 && Array.isArray(args[0]))
+                return Math.min(...args[0]);
+              return Math.min(...args);
+
+            case "max":
+              if (args.length === 1 && Array.isArray(args[0]))
+                return Math.max(...args[0]);
+              return Math.max(...args);
+
+            case "sum":
+              if (Array.isArray(args[0]))
+                return args[0].reduce((a, b) => a + b, 0);
+              return args.reduce((a, b) => a + b, 0);
+
+            case "sorted":
+              const arr = [...(args[0] || [])];
+              return arr.sort((a, b) => a - b);
+
+            case "reversed":
+              return [...(args[0] || [])].reverse();
+
+            case "list":
+              if (typeof args[0] === "string") return args[0].split("");
+              return [...(args[0] || [])];
+
+            case "enumerate":
+              const start = args[1] || 0;
+              return (args[0] || []).map((item, idx) => [start + idx, item]);
+
+            case "zip":
+              if (!args.length) return [];
+              const minLen = Math.min(...args.map((a) => a?.length || 0));
+              return Array.from({ length: minLen }, (_, i) =>
+                args.map((a) => a[i])
+              );
+
+            case "type":
+              const val = args[0];
+              if (val === null) return "<class 'NoneType'>";
+              if (typeof val === "string") return "<class 'str'>";
+              if (typeof val === "number")
+                return Number.isInteger(val)
+                  ? "<class 'int'>"
+                  : "<class 'float'>";
+              if (typeof val === "boolean") return "<class 'bool'>";
+              if (Array.isArray(val)) return "<class 'list'>";
+              if (typeof val === "object") return "<class 'dict'>";
+              return "<class 'unknown'>";
+
+            case "pow":
+              return Math.pow(args[0], args[1]);
+
+            case "ord":
+              return (args[0] || "").charCodeAt(0);
+
+            case "chr":
+              return String.fromCharCode(args[0]);
+
+            case "isinstance":
+              // Simplified isinstance
+              return true;
+
+            default:
+              return null;
+          }
+        }
+
+        callMethod(obj, method, args) {
+          if (obj === null || obj === undefined) return null;
+
+          // String methods
+          if (typeof obj === "string") {
+            switch (method) {
+              case "upper":
+                return obj.toUpperCase();
+              case "lower":
+                return obj.toLowerCase();
+              case "strip":
+                return obj.trim();
+              case "lstrip":
+                return obj.trimStart();
+              case "rstrip":
+                return obj.trimEnd();
+              case "split":
+                return args[0] !== undefined
+                  ? obj.split(args[0])
+                  : obj.split(/\s+/);
+              case "join":
+                return args[0].join(obj);
+              case "replace":
+                return obj.split(args[0]).join(args[1] || "");
+              case "startswith":
+                return obj.startsWith(args[0]);
+              case "endswith":
+                return obj.endsWith(args[0]);
+              case "find":
+                return obj.indexOf(args[0]);
+              case "rfind":
+                return obj.lastIndexOf(args[0]);
+              case "count":
+                return (obj.match(new RegExp(args[0], "g")) || []).length;
+              case "capitalize":
+                return obj.charAt(0).toUpperCase() + obj.slice(1).toLowerCase();
+              case "title":
+                return obj.replace(
+                  /\w\S*/g,
+                  (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()
+                );
+              case "isdigit":
+                return /^\d+$/.test(obj);
+              case "isalpha":
+                return /^[a-zA-Z]+$/.test(obj);
+              case "isalnum":
+                return /^[a-zA-Z0-9]+$/.test(obj);
+              case "format":
+                let result = obj;
+                args.forEach((arg, i) => {
+                  result = result.replace("{}", String(arg));
+                });
+                return result;
+              default:
+                return obj;
+            }
+          }
+
+          // List methods
+          if (Array.isArray(obj)) {
+            switch (method) {
+              case "append":
+                obj.push(args[0]);
+                return null;
+              case "extend":
+                obj.push(...(args[0] || []));
+                return null;
+              case "insert":
+                obj.splice(args[0], 0, args[1]);
+                return null;
+              case "remove":
+                const idx = obj.indexOf(args[0]);
+                if (idx > -1) obj.splice(idx, 1);
+                return null;
+              case "pop":
+                return args.length ? obj.splice(args[0], 1)[0] : obj.pop();
+              case "clear":
+                obj.length = 0;
+                return null;
+              case "index":
+                return obj.indexOf(args[0]);
+              case "count":
+                return obj.filter((x) => x === args[0]).length;
+              case "sort":
+                obj.sort((a, b) => a - b);
+                return null;
+              case "reverse":
+                obj.reverse();
+                return null;
+              case "copy":
+                return [...obj];
+              default:
+                return obj;
+            }
+          }
+
+          // Dict methods
+          if (typeof obj === "object" && obj !== null && !Array.isArray(obj)) {
+            switch (method) {
+              case "keys":
+                return Object.keys(obj);
+              case "values":
+                return Object.values(obj);
+              case "items":
+                return Object.entries(obj);
+              case "get":
+                return obj[args[0]] ?? args[1] ?? null;
+              case "update":
+                Object.assign(obj, args[0] || {});
+                return null;
+              case "pop":
+                const val = obj[args[0]];
+                delete obj[args[0]];
+                return val ?? args[1];
+              case "clear":
+                Object.keys(obj).forEach((k) => delete obj[k]);
+                return null;
+              case "copy":
+                return { ...obj };
+              default:
+                return obj;
+            }
+          }
+
+          return null;
+        }
+
+        unescapeString(str) {
+          return str
+            .replace(/\\n/g, "\n")
+            .replace(/\\t/g, "\t")
+            .replace(/\\r/g, "\r")
+            .replace(/\\'/g, "'")
+            .replace(/\\"/g, '"')
+            .replace(/\\\\/g, "\\");
+        }
+
+        stringify(value) {
+          if (value === null) return "None";
+          if (value === true) return "True";
+          if (value === false) return "False";
+          if (typeof value === "string") return value;
+          if (Array.isArray(value)) {
+            return (
+              "[" + value.map((v) => this.stringifyRepr(v)).join(", ") + "]"
+            );
+          }
+          if (typeof value === "object") {
+            const pairs = Object.entries(value).map(
+              ([k, v]) => `${this.stringifyRepr(k)}: ${this.stringifyRepr(v)}`
+            );
+            return "{" + pairs.join(", ") + "}";
+          }
+          return String(value);
+        }
+
+        stringifyRepr(value) {
+          if (value === null) return "None";
+          if (value === true) return "True";
+          if (value === false) return "False";
+          if (typeof value === "string") return `'${value}'`;
+          if (Array.isArray(value)) {
+            return (
+              "[" + value.map((v) => this.stringifyRepr(v)).join(", ") + "]"
+            );
+          }
+          if (typeof value === "object") {
+            const pairs = Object.entries(value).map(
+              ([k, v]) => `${this.stringifyRepr(k)}: ${this.stringifyRepr(v)}`
+            );
+            return "{" + pairs.join(", ") + "}";
+          }
+          return String(value);
+        }
+
+        // Input handling
+        async requestInput(prompt) {
+          return new Promise((resolve) => {
+            this.onInputRequest(prompt, (value) => {
+              resolve(value);
+            });
+          });
+        }
+      }
+
+      // =====================================================
+      // UI CONTROLLER
+      // =====================================================
+      const interpreter = new PythonInterpreter();
+      let activeModuleId = null;
+      let inputResolve = null;
+      let startTime = null;
+
+      function renderModules() {
+        const container = document.getElementById("module-list");
+        container.innerHTML = modules
+          .map(
+            (m) => `
+        <div 
+          class="module-card rounded-lg p-3 cursor-pointer border border-slate-700/30 bg-slate-800/20 transition-all ${
+            activeModuleId === m.id ? "active" : ""
+          }"
+          onclick="loadModule(${m.id})"
+          data-module-id="${m.id}"
+        >
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-lg">${m.icon}</span>
+            <span class="text-xs bg-slate-700/50 text-slate-300 px-2 py-0.5 rounded-full">${
+              m.level
+            }</span>
+          </div>
+          <h3 class="text-sm font-medium text-white">${m.title}</h3>
+          <p class="text-xs text-slate-500 mt-0.5">${m.description}</p>
+        </div>
+      `
+          )
+          .join("");
+      }
+
+      function loadModule(id) {
+        const module = modules.find((m) => m.id === id);
+        if (!module) return;
+
+        activeModuleId = id;
+        document.getElementById("code-editor").value = module.code;
+        document.getElementById("current-file").textContent = `modul_${id}.py`;
+        updateLineNumbers();
+        clearOutput();
+
+        // Update active state
+        document.querySelectorAll(".module-card").forEach((card) => {
+          card.classList.remove("active");
+          if (parseInt(card.dataset.moduleId) === id) {
+            card.classList.add("active");
+          }
+        });
+
+        showToast(`📚 ${module.title} dimuat`);
+      }
+
+      async function runCode() {
+        const code = document.getElementById("code-editor").value;
+        const outputEl = document.getElementById("output");
+        const statusIndicator = document.getElementById("status-indicator");
+        const statusText = document.getElementById("status-text");
+        const execTime = document.getElementById("exec-time");
+        const runBtn = document.getElementById("run-btn");
+        const inputArea = document.getElementById("input-area");
+
+        // Clear and set running state
+        outputEl.innerHTML = "";
+        inputArea.classList.add("hidden");
+        runBtn.classList.add("running");
+        runBtn.disabled = true;
+        statusIndicator.className =
+          "w-2 h-2 rounded-full bg-yellow-400 animate-pulse";
+        statusText.textContent = "Menjalankan...";
+        statusText.className = "text-yellow-400";
+
+        startTime = performance.now();
+
+        // Output callback
+        const onOutput = (text) => {
+          const div = document.createElement("div");
+          div.className = "text-slate-200 fade-in";
+          div.textContent = text;
+          outputEl.appendChild(div);
+          document.getElementById("output-container").scrollTop =
+            document.getElementById("output-container").scrollHeight;
+        };
+
+        // Input request callback
+        const onInputRequest = (prompt, resolve) => {
+          inputResolve = resolve;
+
+          // Show prompt in output
+          if (prompt) {
+            const promptDiv = document.createElement("div");
+            promptDiv.className = "text-amber-400";
+            promptDiv.textContent = prompt;
+            outputEl.appendChild(promptDiv);
+          }
+
+          // Show input area
+          document.getElementById("input-prompt").textContent =
+            prompt || "Input:";
+          inputArea.classList.remove("hidden");
+          document.getElementById("user-input").value = "";
+          document.getElementById("user-input").focus();
+        };
+
+        try {
+          const result = await interpreter.run(code, onOutput, onInputRequest);
+
+          const endTime = performance.now();
+          const duration = ((endTime - startTime) / 1000).toFixed(3);
+
+          runBtn.classList.remove("running");
+          runBtn.disabled = false;
+          inputArea.classList.add("hidden");
+
+          if (result.success) {
+            statusIndicator.className = "w-2 h-2 rounded-full bg-emerald-400";
+            statusText.textContent = "Selesai";
+            statusText.className = "text-emerald-400";
+
+            if (outputEl.children.length === 0) {
+              outputEl.innerHTML =
+                '<div class="text-slate-500">✓ Program selesai tanpa output</div>';
+            }
+          } else {
+            statusIndicator.className = "w-2 h-2 rounded-full bg-red-400";
+            statusText.textContent = "Error";
+            statusText.className = "text-red-400";
+
+            const errorDiv = document.createElement("div");
+            errorDiv.className = "text-red-400 mt-2";
+            errorDiv.innerHTML = `<span class="text-red-500">❌ Error:</span> ${result.error}`;
+            outputEl.appendChild(errorDiv);
+          }
+
+          execTime.textContent = `${duration}s`;
+        } catch (err) {
+          runBtn.classList.remove("running");
+          runBtn.disabled = false;
+
+          statusIndicator.className = "w-2 h-2 rounded-full bg-red-400";
+          statusText.textContent = "Error";
+          statusText.className = "text-red-400";
+
+          const errorDiv = document.createElement("div");
+          errorDiv.className = "text-red-400";
+          errorDiv.innerHTML = `<span class="text-red-500">❌ Error:</span> ${err.message}`;
+          outputEl.appendChild(errorDiv);
+        }
+      }
+
+      function handleInputKeypress(event) {
+        if (event.key === "Enter") {
+          submitInput();
+        }
+      }
+
+      function submitInput() {
+        const inputEl = document.getElementById("user-input");
+        const value = inputEl.value;
+        const outputEl = document.getElementById("output");
+        const inputArea = document.getElementById("input-area");
+
+        // Show input value in output
+        const inputDiv = document.createElement("div");
+        inputDiv.className = "text-cyan-400";
+        inputDiv.textContent = `→ ${value}`;
+        outputEl.appendChild(inputDiv);
+
+        // Hide input area
+        inputArea.classList.add("hidden");
+        inputEl.value = "";
+
+        // Resolve promise
+        if (inputResolve) {
+          inputResolve(value);
+          inputResolve = null;
+        }
+      }
+
+      function clearEditor() {
+        document.getElementById("code-editor").value = "";
+        activeModuleId = null;
+        document
+          .querySelectorAll(".module-card")
+          .forEach((c) => c.classList.remove("active"));
+        document.getElementById("current-file").textContent = "untitled.py";
+        updateLineNumbers();
+        showToast("🗑️ Editor dibersihkan");
+      }
+
+      function clearOutput() {
+        const outputEl = document.getElementById("output");
+        outputEl.innerHTML =
+          '<div class="text-slate-500 flex items-center gap-2"><span class="text-emerald-400">❯</span><span>Siap menjalankan kode Python...</span></div>';
+        document.getElementById("status-indicator").className =
+          "w-2 h-2 rounded-full bg-slate-500";
+        document.getElementById("status-text").textContent = "Siap";
+        document.getElementById("status-text").className = "text-slate-400";
+        document.getElementById("exec-time").textContent = "";
+        document.getElementById("input-area").classList.add("hidden");
+      }
+
+      function updateLineNumbers() {
+        const code = document.getElementById("code-editor").value;
+        const lines = code.split("\n").length;
+        const lineNumbersEl = document.getElementById("line-numbers");
+        lineNumbersEl.innerHTML = Array.from(
+          { length: Math.max(lines, 20) },
+          (_, i) => `<div class="leading-relaxed">${i + 1}</div>`
+        ).join("");
+      }
+
+      function showToast(message) {
+        const existing = document.querySelector(".toast-message");
+        if (existing) existing.remove();
+
+        const toast = document.createElement("div");
+        toast.className =
+          "toast-message fixed bottom-4 right-4 bg-slate-800 text-white px-4 py-2 rounded-lg shadow-xl fade-in z-50 border border-slate-700";
+        toast.textContent = message;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(10px)";
+          toast.style.transition = "all 0.3s";
+          setTimeout(() => toast.remove(), 300);
+        }, 2000);
+      }
+
+      // Event Listeners
+      document
+        .getElementById("code-editor")
+        .addEventListener("input", updateLineNumbers);
+
+      document
+        .getElementById("code-editor")
+        .addEventListener("scroll", function () {
+          document.getElementById(
+            "line-numbers"
+          ).style.marginTop = `-${this.scrollTop}px`;
+        });
+
+      document
+        .getElementById("code-editor")
+        .addEventListener("keydown", function (e) {
+          if (e.key === "Tab") {
+            e.preventDefault();
+            const start = this.selectionStart;
+            const end = this.selectionEnd;
+            this.value =
+              this.value.substring(0, start) +
+              "    " +
+              this.value.substring(end);
+            this.selectionStart = this.selectionEnd = start + 4;
+            updateLineNumbers();
+          }
+        });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.ctrlKey && e.key === "Enter") {
+          e.preventDefault();
+          runCode();
+        }
+      });
+
+      // Element SDK Integration
+      async function onConfigChange(config) {
+        const titleEl = document.getElementById("app-title");
+        const welcomeEl = document.getElementById("welcome-msg");
+        const sliderEl = document.getElementById("slider-container");
+
+        if (titleEl) {
+          titleEl.textContent = config.app_title || defaultConfig.app_title;
+        }
+        if (welcomeEl) {
+          welcomeEl.textContent =
+            config.welcome_message || defaultConfig.welcome_message;
+        }
+        if (sliderEl) {
+          sliderEl.style.height =
+            config.slider_height || defaultConfig.slider_height;
+        }
+
+        document.body.style.backgroundColor =
+          config.background_color || defaultConfig.background_color;
+      }
+
+      function mapToCapabilities(config) {
+        return {
+          recolorables: [
+            {
+              get: () =>
+                config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              },
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              },
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              },
+            },
+            {
+              get: () => config.primary_action || defaultConfig.primary_action,
+              set: (value) => {
+                config.primary_action = value;
+                window.elementSdk.setConfig({ primary_action: value });
+              },
+            },
+            {
+              get: () =>
+                config.secondary_action || defaultConfig.secondary_action,
+              set: (value) => {
+                config.secondary_action = value;
+                window.elementSdk.setConfig({ secondary_action: value });
+              },
+            },
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined,
+        };
+      }
+
+      function mapToEditPanelValues(config) {
+        return new Map([
+          ["app_title", config.app_title || defaultConfig.app_title],
+          [
+            "welcome_message",
+            config.welcome_message || defaultConfig.welcome_message,
+          ],
+          [
+            "slider_height",
+            config.slider_height || defaultConfig.slider_height,
+          ],
+        ]);
+      }
+
+      // Initialize
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues,
+        });
+      }
+
+      // Initialize intro slider
+      initImageSlider();
+
+      renderModules();
+      updateLineNumbers();
+
+      // Editor starts empty
+      document.getElementById("code-editor").value = "";
+      document.getElementById("current-file").textContent = "untitled.py";
+    </script>
+    <script>
+      (function () {
+        function c() {
+          var b = a.contentDocument || a.contentWindow.document;
+          if (b) {
+            var d = b.createElement("script");
+            d.innerHTML =
+              "window.__CF$cv$params={r:'9baa5b02f285fd8d',t:'MTc2Nzg2MTI2NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName("head")[0].appendChild(d);
+          }
+        }
+        if (document.body) {
+          var a = document.createElement("iframe");
+          a.height = 1;
+          a.width = 1;
+          a.style.position = "absolute";
+          a.style.top = 0;
+          a.style.left = 0;
+          a.style.border = "none";
+          a.style.visibility = "hidden";
+          document.body.appendChild(a);
+          if ("loading" !== document.readyState) c();
+          else if (window.addEventListener)
+            document.addEventListener("DOMContentLoaded", c);
+          else {
+            var e = document.onreadystatechange || function () {};
+            document.onreadystatechange = function (b) {
+              e(b);
+              "loading" !== document.readyState &&
+                ((document.onreadystatechange = e), c());
+            };
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
